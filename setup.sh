@@ -3,8 +3,7 @@
 # Usage: ./setup.sh [--desktop|--headless] [--yes] [--help]
 set -euo pipefail
 
-# shortcut: placeholder until the repo is pushed; override with SETUP_REPO_URL.
-REPO_URL="${SETUP_REPO_URL:-https://github.com/YOUR_GITHUB_USERNAME/ubuntu-setup-script}"
+REPO_URL="${SETUP_REPO_URL:-https://github.com/mhafiz87/ubuntu-setup-script}"
 CANONICAL_DIR="$HOME/repo/ubuntu-setup-script"
 NODE_MAJOR=24
 MARK_START='# >>> ubuntu-setup >>>'

@@ -8,13 +8,13 @@ every install block compares installed vs. latest and skips or upgrades
 ## Quickstart
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/YOUR_GITHUB_USERNAME/ubuntu-setup-script/main/setup.sh | bash
+curl -fsSL https://raw.githubusercontent.com/mhafiz87/ubuntu-setup-script/main/setup.sh | bash
 ```
 
 Or clone and run:
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/ubuntu-setup-script
+git clone https://github.com/mhafiz87/ubuntu-setup-script
 cd ubuntu-setup-script && ./setup.sh
 ```
 
