@@ -1,0 +1,17 @@
+name: smoke
+
+# Nightly real install on a throwaway Ubuntu runner: catches upstream
+# (release-URL / installer) breakage even when this repo's code is unchanged.
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  headless:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The runner image may lack ufw, which essentials calls directly.
+      - run: sudo apt-get update -q && sudo apt-get install -y ufw
+      - run: DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a ./setup.sh --headless --yes

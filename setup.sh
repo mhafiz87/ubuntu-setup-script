@@ -11,6 +11,11 @@ MARK_END='# <<< ubuntu-setup <<<'
 
 MODE=""
 ASSUME_YES=0
+ONLY=""
+FAILED=()
+
+# Valid --only tokens (short names of every run_step target).
+VALID_STEPS="essentials zsh delta fzf starship uv herdr opencode tree-sitter node nvim gcm lsp desktop wsl dotfiles"
 
 msg() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 
@@ -21,6 +26,9 @@ Usage: setup.sh [--desktop|--headless] [--yes] [--help]
   --desktop   Desktop Mode: also install GUI apps (Brave)
   --headless  Headless Mode: skip all GUI apps
   --yes       Non-interactive: no prompts, accept defaults
+  --only      Run only these steps (comma-separated): $VALID_STEPS
+              Steps stand on what is already installed; on a fresh machine run
+              e.g. --only node,lsp, since nvm is loaded in-process.
   --help      Show this help
 
 Rerun anytime: every install block compares installed vs. latest and skips or upgrades.
@@ -75,11 +83,45 @@ parse_args() {
             --desktop) MODE=desktop ;;
             --headless) MODE=headless ;;
             --yes) ASSUME_YES=1 ;;
+            --only)
+                if [ $# -lt 2 ]; then echo "--only needs a comma-separated step list" >&2; exit 1; fi
+                ONLY=$2
+                shift
+                ;;
             --help | -h) usage; exit 0 ;;
             *) echo "unknown flag: $1" >&2; usage; exit 1 ;;
         esac
         shift
     done
+}
+
+validate_only() {
+    [ -n "$ONLY" ] || return 0
+    ONLY=${ONLY//_/-}
+    local t tokens
+    IFS=',' read -ra tokens <<<"$ONLY"
+    for t in "${tokens[@]}"; do
+        if ! grep -qw -- "$t" <<<"$VALID_STEPS"; then
+            echo "--only: unknown step '$t'. Valid: $VALID_STEPS" >&2
+            exit 1
+        fi
+    done
+}
+
+# Run one install step: skip it when --only is set and it is not listed; on
+# failure record the short name and continue (rerun-as-updater makes the retry cheap).
+run_step() {
+    local fn=$1 short=${1#install_}
+    short=${short//_/-}
+    if [ -n "$ONLY" ] && ! grep -qw -- "$short" <<<"$ONLY"; then
+        msg "skip $short (--only)"
+        return 0
+    fi
+    if "$fn"; then
+        return 0
+    fi
+    FAILED+=("$short")
+    msg "FAILED: $short (continuing; fix and rerun when done)"
 }
 
 # Running from a checkout: use it. Running via curl | bash: clone (or update) the
@@ -494,8 +536,8 @@ install_desktop() {
     # TODO: AnyDesk install (official apt repo), same guard style as Brave.
 }
 
-wsl_tweaks() {
-    is_wsl || return
+install_wsl() {
+    is_wsl || return 0
     if ! grep -q '^\[interop\]' /etc/wsl.conf 2>/dev/null; then
         if confirm "Apply WSL tweaks to /etc/wsl.conf (Windows PATH off, resolv.conf manual)?"; then
             sudo tee -a /etc/wsl.conf >/dev/null <<'EOF'
@@ -575,6 +617,7 @@ install_dotfiles() {
 
 main() {
     parse_args "$@"
+    validate_only
     if ! is_ubuntu; then
         echo "This script targets Ubuntu (apt + ufw). Aborting." >&2
         exit 1
@@ -588,23 +631,27 @@ main() {
     export PATH="$HOME/.local/bin:$PATH"
     sudo -v
 
-    install_essentials
-    install_zsh
-    install_delta
-    install_fzf
-    install_starship
-    install_uv
-    install_herdr
-    install_opencode
-    install_tree_sitter
-    install_node
-    install_nvim
-    install_gcm
-    install_lsp
-    install_desktop
-    wsl_tweaks
-    install_dotfiles
+    run_step install_essentials
+    run_step install_zsh
+    run_step install_delta
+    run_step install_fzf
+    run_step install_starship
+    run_step install_uv
+    run_step install_herdr
+    run_step install_opencode
+    run_step install_tree_sitter
+    run_step install_node
+    run_step install_nvim
+    run_step install_gcm
+    run_step install_lsp
+    run_step install_desktop
+    run_step install_wsl
+    run_step install_dotfiles
 
+    if [ ${#FAILED[@]} -gt 0 ]; then
+        msg "FAILED steps: ${FAILED[*]} - fix the cause and rerun (completed steps skip)"
+        exit 1
+    fi
     msg "Done. Open a new shell (or 'source ~/.bashrc') to pick up the Setup Block."
 }
 

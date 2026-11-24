@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Self-check for apply_setup_block, the trickiest logic in setup.sh (marker
 # replace on the user's real ~/.bashrc). Run: tests/selftest.sh
+# FAILED and ONLY are read by setup.sh's run_step.
+# shellcheck disable=SC2034
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 # shellcheck source=../setup.sh
@@ -58,6 +60,25 @@ f="$tmp/c"
 printf 'keep me\n%s\nhalfway\n' '# >>> ubuntu-setup >>>' > "$f"
 apply_setup_block "$f" "$block"
 check "broken block still gets a valid block" "[ \$(grep -c 'ubuntu-setup >>>' '$f') -eq 2 ] && grep -q 'export A=1' '$f'"
+
+# 6. run_step records a failing step's short name and keeps going.
+fake_flag="$tmp/fake.flag"
+fake_ok() { return 0; }
+fake_fail() { : > "$fake_flag"; return 1; }
+FAILED=()
+ONLY=""
+run_step fake_ok
+run_step fake_fail
+check "run_step records failure" "[ \"\${FAILED[*]}\" = 'fake-fail' ]"
+check "run_step continued after failure" "[ -e '$fake_flag' ]"
+
+# 7. --only skips unlisted steps entirely (the failing fake must not run).
+FAILED=()
+rm "$fake_flag"
+ONLY="fake-ok"
+run_step fake_fail
+check "--only skips unlisted step" "[ ! -e '$fake_flag' ] && [ \${#FAILED[@]} -eq 0 ]"
+ONLY=""
 
 echo "$((pass + fail)) checks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

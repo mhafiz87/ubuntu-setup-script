@@ -28,6 +28,7 @@ there, so dotfile symlinks always point at a real checkout.
 | `--desktop` | Desktop Mode: also install GUI apps (Brave) |
 | `--headless` | Headless Mode: skip all GUI apps |
 | `--yes` | No prompts; accept defaults (non-interactive runs) |
+| `--only a,b` | Run only these steps (e.g. `delta,fzf,lsp`); see `--help` for the full list |
 | `--help` | Usage |
 
 With no flag you are prompted, and the prompt's default is the auto-detected mode
@@ -79,9 +80,13 @@ Put tokens there; they are untracked and never committed.
 shellcheck -S warning setup.sh tests/selftest.sh
 shellcheck -S warning --exclude=SC2148,SC1090 bash/bashrc-block.sh
 tests/selftest.sh   # checks the Setup Block marker logic on throwaway files
+./setup.sh --only delta,fzf   # dev loop: rerun just the step you edited
 ```
 
-CI (`.github/workflows/lint.yml`) runs both on every push.
+CI (`.github/workflows/lint.yml`) runs the checks on every push. A nightly smoke job
+(`.github/workflows/smoke.yml`) installs the full stack headlessly on a throwaway
+GitHub runner to catch upstream breakage. If steps fail, the run ends with a
+`FAILED steps: ...` summary — fix and rerun; completed steps skip.
 See [GLOSSARY.md](GLOSSARY.md) for the canonical terms.
 
 ## License
