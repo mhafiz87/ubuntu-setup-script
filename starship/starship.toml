@@ -1,0 +1,85 @@
+# Get a line break before the prompt and a multi-line format
+add_newline = true
+
+# Order of modules rendered in the prompt
+format = """
+$os\
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_status\
+$git_metrics\
+$fill
+$line_break\
+$character"""
+
+# Define the right side prompt for execution time and language runtimes
+right_format = """$cmd_duration$rust$nodejs$python$golang"""
+
+# Profile & Theme configurations
+[character]
+success_symbol = "[➜](bold green)"
+error_symbol = "[➜](bold red)"
+vimcmd_symbol = "[❮](bold green)"
+
+[os]
+disabled = false
+style = "bold blue"
+
+[os.symbols]
+Windows = " "
+Ubuntu = "󰕈 "
+Debian = "󰣚 "
+Arch = "󰣇 "
+Macos = "󰀵 "
+Linux = "󰌽 "
+
+[username]
+style_user = "white bold"
+style_root = "black bold"
+format = "[$user]($style) "
+disabled = false
+show_always = false
+
+[hostname]
+ssh_only = true
+format = "on [$hostname](bold yellow) "
+disabled = false
+
+[directory]
+read_only = " 󰌾"
+truncation_length = 3
+truncation_symbol = "…/"
+style = "bold cyan"
+format = "[$path]($style)[$read_only]($read_only_style) "
+
+[git_branch]
+symbol = " "
+style = "bold purple"
+format = "on [$symbol$branch]($style) "
+
+[git_status]
+style = "bold red"
+format = "([\\[$all_status$ahead_behind\\]]($style) )"
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕${count}"
+untracked = "?${count}"
+modified = "!${count}"
+staged = "+${count}"
+renamed = "»${count}"
+deleted = "✘${count}"
+
+[git_metrics]
+disabled = false
+added_style = "bold green"
+deleted_style = "bold red"
+format = "([+$added]($added_style) )([-$deleted]($deleted_style) )"
+
+[fill]
+symbol = " "
+
+[cmd_duration]
+min_time = 2_000
+format = "took [$duration](bold yellow) "

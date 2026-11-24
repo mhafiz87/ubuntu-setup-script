@@ -1,0 +1,7 @@
+# Editors / OS
+*~
+*.swp
+.DS_Store
+
+# secrets-out-of-repo: never track local secret copies
+*secrets*
