@@ -9,3 +9,6 @@
 # runtime strays: nvim undo dir (undodir = cwd/.nvim) and git-credential-manager logs
 .nvim/
 gcm-diagnose.log
+
+# vim.pack lockfile: written into the config dir, which is a symlink into this repo
+nvim/nvim-pack-lock.json

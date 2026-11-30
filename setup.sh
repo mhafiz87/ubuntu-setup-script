@@ -738,7 +738,11 @@ install_dotfiles() {
     apply_setup_block "$HOME/.bashrc" "$REPO_DIR/bash/bashrc-block.sh"
     symlink_config "zsh/.zshrc" "$HOME/.zshrc"
     symlink_config "starship/starship.toml" "$HOME/.config/starship.toml"
-    symlink_config "nvim/init.lua" "$HOME/.config/nvim/init.lua"
+    # Symlink the whole nvim dir so its lua/ folder stays on the runtimepath.
+    if [ -d "$HOME/.config/nvim" ] && [ ! -L "$HOME/.config/nvim" ]; then
+        mv "$HOME/.config/nvim" "$HOME/.config/nvim.bak"
+    fi
+    ln -sfn "$REPO_DIR/nvim" "$HOME/.config/nvim"
 }
 
 main() {
