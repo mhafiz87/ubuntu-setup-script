@@ -394,6 +394,8 @@ install_lsp() {
     install_lua_ls
     install_taplo
     install_marksman
+    install_uv_lsp basedpyright
+    install_uv_lsp ruff
     install_npm_lsp yaml-language-server
     install_npm_lsp bash-language-server
 }
@@ -514,6 +516,31 @@ install_npm_lsp() {
     else
         echo "$pkg: ${installed:-not installed} -> $latest"
         npm install -g "$pkg"
+    fi
+}
+
+# PyPI-hosted language servers, installed as isolated uv tools into ~/.local/bin
+# (official channel for these; upstream ships no release archives). The PyPI name
+# doubles as the console script name for both basedpyright and ruff.
+install_uv_lsp() {
+    local pkg=$1 latest installed
+    msg "$pkg"
+    if ! command -v uv >/dev/null; then
+        echo "$pkg: uv not found (uv install failed?), aborting." >&2
+        return 1
+    fi
+    latest=$(curl -fsS "https://pypi.org/pypi/$pkg/json" | jq -r '.info.version') || latest=""
+    # basedpyright prints a second "based on pyright ..." line, so only the first counts.
+    installed=$("$HOME/.local/bin/$pkg" --version 2>/dev/null | head -n1 | awk '{print $NF}')
+    if [ -z "$latest" ]; then
+        echo "$pkg: could not determine latest version (network or PyPI issue)" >&2
+        return 1
+    elif [ "$installed" = "$latest" ]; then
+        echo "$pkg $installed is already installed, skipping."
+    else
+        echo "$pkg: ${installed:-not installed} -> $latest"
+        # --force: `uv tool install` refuses to overwrite an existing tool env.
+        uv tool install --force "$pkg"
     fi
 }
 

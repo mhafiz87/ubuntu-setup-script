@@ -46,8 +46,8 @@ With no flag you are prompted, and the prompt's default is the auto-detected mod
 - **Runtimes**: uv, nvm + Node 24 (pinned major)
 - **Tools**: herdr, opencode, tree-sitter CLI
 - **Editor**: Neovim (+ this repo's `init.lua`)
-- **LSP servers**: shfmt, lua-language-server, taplo, marksman, yaml-language-server,
-  bash-language-server
+- **LSP servers**: shfmt, lua-language-server, taplo, marksman, basedpyright, ruff,
+  yaml-language-server, bash-language-server
 - **Git credentials**: git-credential-manager (gpg store); missing GPG key/pass store is
   detected and the exact commands are printed, never run
 - **Desktop Mode only**: Brave Browser (AnyDesk: TODO)
