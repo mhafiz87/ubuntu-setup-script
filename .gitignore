@@ -5,3 +5,7 @@
 
 # secrets-out-of-repo: never track local secret copies
 *secrets*
+
+# runtime strays: nvim undo dir (undodir = cwd/.nvim) and git-credential-manager logs
+.nvim/
+gcm-diagnose.log
