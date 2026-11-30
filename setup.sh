@@ -46,6 +46,12 @@ is_ubuntu() {
 # Latest GitHub release tag for owner/repo; non-zero exit on network/rate-limit failure.
 gh_latest() { curl -fsS "https://api.github.com/repos/$1/releases/latest" | jq -r .tag_name; }
 
+# Whether prompts are usable: --yes was not passed and stdin is a terminal. Tests
+# override has_tty as a seam, since a test run never has a terminal on stdin.
+has_tty() { [ -t 0 ]; }
+
+can_prompt() { [ "$ASSUME_YES" != 1 ] && has_tty; }
+
 confirm() {
     [ "$ASSUME_YES" = 1 ] && return 0
     local ans
@@ -342,6 +348,106 @@ install_nvim() {
     fi
 }
 
+# Fallback for runs that cannot prompt (--yes, no TTY, curl | bash): print the
+# personal one-time steps, never run them.
+print_gpg_credential_store_steps() {
+    cat <<'EOF'
+To enable the gpg credential store, run once in a terminal:
+  gpg --quick-generate-key "<Name> <email>" default default 1y
+  gpg --list-secret-keys --keyid-format=long   # copy the fingerprint
+  pass init <fingerprint>
+Then verify with: git-credential-manager diagnose --no-ui
+Back up the revocation certificate in ~/.gnupg/openpgp-revocs.d/
+EOF
+}
+
+# Print the fingerprint of the first secret key, reading gpg --with-colons output on
+# stdin. A fingerprint (not the short id after "ed25519/") is what pass stores, so keys
+# sharing a UID still resolve to the right one.
+first_fpr_of_sec() {
+    awk -F: '$1 == "sec" { seen = 1; next } seen && $1 == "fpr" { print $10; exit }'
+}
+
+# A GPG UID needs a non-empty name and a bare user@host email.
+valid_gpg_uid() {
+    [ -n "$1" ] && [[ "$2" =~ ^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$ ]]
+}
+
+# One-time personal setup for the gpg credential store: an ed25519 secret key (1y)
+# plus a pass store pointed at its fingerprint. Name and email are prompted with
+# git's global identity as the default; the passphrase never enters this script
+# (pinentry owns it). Declining or a run that cannot prompt prints the manual steps
+# and is not a failure; a real gpg or pass error returns 1 so run_step records gcm.
+# Reruns converge silently: keygen and pass init each have their own guard.
+configure_gpg_credential_store() {
+    local name email dname demail keyid
+    if ! command -v pass >/dev/null; then
+        echo "gpg store: pass not found (Essentials install failed?), aborting." >&2
+        return 1
+    fi
+    # Key generation without a reachable pinentry fails with an agent timeout, so
+    # never attempt it here.
+    if ! can_prompt; then
+        msg "gpg credential store: non-interactive run, leaving the one-time steps to you"
+        print_gpg_credential_store_steps
+        return 0
+    fi
+
+    if gpg --list-secret-keys 2>/dev/null | grep -q '^sec'; then
+        echo "GPG secret key already present, skipping keygen."
+    else
+        if ! confirm "Create a GPG key (ed25519, expires in 1y) for the gpg credential store?"; then
+            print_gpg_credential_store_steps
+            return 0
+        fi
+        dname=$(git config --global user.name 2>/dev/null || true)
+        demail=$(git config --global user.email 2>/dev/null || true)
+        read -r -p "Name for the GPG key${dname:+ [$dname]}: " name ||
+            { print_gpg_credential_store_steps; return 0; }
+        read -r -p "Email for the GPG key${demail:+ [$demail]}: " email ||
+            { print_gpg_credential_store_steps; return 0; }
+        name=${name:-$dname}
+        email=${email:-$demail}
+        if ! valid_gpg_uid "$name" "$email"; then
+            echo "gpg store: a name and a valid user@host email are needed; nothing created." >&2
+            print_gpg_credential_store_steps
+            return 0
+        fi
+        # No --batch: it still prompts through pinentry (and times out), and the
+        # loopback workaround for that would leave the key unprotected.
+        gpg --quick-generate-key "${name} <${email}>" default default 1y || return 1
+        msg "Back up the revocation certificate in ~/.gnupg/openpgp-revocs.d/"
+    fi
+
+    if [ -f "$HOME/.password-store/.gpg-id" ]; then
+        echo "pass store already initialized, skipping pass init."
+    else
+        keyid=$(gpg --list-secret-keys --with-colons --fingerprint | first_fpr_of_sec)
+        if [ -z "$keyid" ]; then
+            echo "gpg store: could not read a secret key fingerprint." >&2
+            return 1
+        fi
+        pass init "$keyid" || return 1
+        echo "pass store initialized with key ${keyid: -8}."
+    fi
+
+    # Smoke test: encrypt + decrypt a throwaway entry. gpg-agent asks for the
+    # passphrase here, which is the same path a later push takes.
+    if ! { printf 'ok\n' | pass insert -e -m _setup-probe &&
+        [ "$(pass show _setup-probe)" = "ok" ]; }; then
+        echo "gpg store: pass could not decrypt its own entry (wrong key or locked agent?)" >&2
+        pass rm -f _setup-probe >/dev/null 2>&1
+        return 1
+    fi
+    pass rm -f _setup-probe >/dev/null 2>&1
+
+    if confirm "Run git-credential-manager diagnose --no-ui?"; then
+        # Not fatal: warnings here usually mean GitHub was simply never signed into.
+        git-credential-manager diagnose --no-ui || msg "diagnose reported problems (see above)"
+    fi
+    return 0
+}
+
 install_gcm() {
     msg "git-credential-manager"
     # Only needed for HTTPS remotes; SSH remotes need no credential helper.
@@ -366,18 +472,9 @@ install_gcm() {
         rm -f "$HOME/Downloads/gcm.deb"
     fi
 
-    # GPG key + pass store are personal one-time steps: print, never run.
-    if ! gpg --list-secret-keys 2>/dev/null | grep -q '^sec'; then
-        cat <<'EOF'
-No GPG secret key found. To enable the gpg credential store, run once:
-  gpg --quick-generate-key "<Name> <email>" default default 0
-  gpg --list-secret-keys --keyid-format=long   # copy the key id after ed25519/
-  pass init <key_id>
-Then verify with: git-credential-manager diagnose
-EOF
-    fi
-
     # pinentry: reuse pinentry-tty from Essentials; grep guard makes re-runs safe.
+    # This must happen before any key generation: the passphrase prompt is pinentry's
+    # and a gpg-agent already running with the old config would prompt nowhere visible.
     mkdir -p "$HOME/.gnupg"
     grep -qxF 'pinentry-program /usr/bin/pinentry-tty' "$HOME/.gnupg/gpg-agent.conf" 2>/dev/null ||
         echo 'pinentry-program /usr/bin/pinentry-tty' >> "$HOME/.gnupg/gpg-agent.conf"
@@ -387,6 +484,8 @@ EOF
     git-credential-manager configure
     git config --global credential.credentialStore gpg
     git config --global credential.guiPrompt false
+
+    configure_gpg_credential_store
 }
 
 install_lsp() {

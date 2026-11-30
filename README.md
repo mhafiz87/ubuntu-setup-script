@@ -48,8 +48,10 @@ With no flag you are prompted, and the prompt's default is the auto-detected mod
 - **Editor**: Neovim (+ this repo's `init.lua`)
 - **LSP servers**: shfmt, lua-language-server, taplo, marksman, basedpyright, ruff,
   yaml-language-server, bash-language-server
-- **Git credentials**: git-credential-manager (gpg store); missing GPG key/pass store is
-  detected and the exact commands are printed, never run
+- **Git credentials**: git-credential-manager (gpg store). On an interactive run it offers
+  to create the GPG key (ed25519, expires in 1y) and initialize `pass` for it, prompting
+  for name and email; the passphrase is pinentry's and never enters the script. Declining,
+  or a run that cannot prompt, prints the same steps for later
 - **Desktop Mode only**: Brave Browser (AnyDesk: TODO)
 - **WSL only** (auto-detected): `/etc/wsl.conf` tweaks (prompts), `code` shim to Windows VS Code
 
@@ -61,6 +63,9 @@ With no flag you are prompted, and the prompt's default is the auto-detected mod
   with a real copy first.
 - Symlinks (existing regular files are backed up as `.bak` first):
   `~/.zshrc`, `~/.config/starship.toml`, `~/.config/nvim/init.lua` → this checkout.
+- `~/.gnupg/gpg-agent.conf`: one `pinentry-program /usr/bin/pinentry-tty` line, appended
+  only if missing. Accepting the credential-store prompt also creates a GPG key and
+  `~/.password-store/`; both already existing means reruns skip them.
 
 ## Secrets stay out of the repo
 
@@ -72,6 +77,8 @@ Put tokens there; they are untracked and never committed.
 - `ufw` enable is prompted (SSH is allowed first, so remote sessions survive).
 - Bash history is deduplicated on every run.
 - Upgrading replaces `/opt/nvim` and any nightly/dev nvim build with latest stable.
+- The credential-store GPG key expires after one year, after which `pass` cannot decrypt
+  its own store; back up `~/.gnupg/openpgp-revocs.d/` and see `docs/tips.md`.
 - Desktop/Headless detection can be wrong for `sudo`-ish or detached contexts; use a flag.
 
 ## Development

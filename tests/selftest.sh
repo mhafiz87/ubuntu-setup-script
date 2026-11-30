@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Self-check for apply_setup_block, the trickiest logic in setup.sh (marker
-# replace on the user's real ~/.bashrc). Run: tests/selftest.sh
+# Self-check for apply_setup_block (marker replace on the user's real ~/.bashrc, the
+# trickiest logic in setup.sh) and the gpg credential store guards.
+# Run: tests/selftest.sh
 # FAILED and ONLY are read by setup.sh's run_step.
 # shellcheck disable=SC2034
 set -euo pipefail
@@ -79,6 +80,73 @@ ONLY="fake-ok"
 run_step fake_fail
 check "--only skips unlisted step" "[ ! -e '$fake_flag' ] && [ \${#FAILED[@]} -eq 0 ]"
 ONLY=""
+
+# 8. configure_gpg_credential_store must never create personal state twice and never
+#    attempt keygen when it cannot prompt. gpg/pass/git-credential-manager are shadowed
+#    by recording shims so nothing real is touched, and HOME points into $tmp.
+shim_log="$tmp/shim.calls"
+store_fpr=1111222233334444AAAABBBBCCCCDDDDEEEEFFFF
+mkdir -p "$tmp/bin"
+cat >"$tmp/bin/gpg" <<'SHIM'
+#!/usr/bin/env bash
+printf '%s\n' "gpg $*" >>"${SHIM_LOG:-/dev/null}"
+printf 'sec:xxxxxxxx:22:1D:1234567890ABCDEF:20260101T000000:20270101T000000::scESC:::\n'
+printf 'fpr:::::::::%s\n' "${STORE_FPR:?}"
+SHIM
+cat >"$tmp/bin/pass" <<'SHIM'
+#!/usr/bin/env bash
+printf '%s\n' "pass $*" >>"${SHIM_LOG:-/dev/null}"
+[ "$1" = show ] && echo ok
+exit 0
+SHIM
+cat >"$tmp/bin/git-credential-manager" <<'SHIM'
+#!/usr/bin/env bash
+printf '%s\n' "git-credential-manager $*" >>"${SHIM_LOG:-/dev/null}"
+SHIM
+chmod +x "$tmp/bin/gpg" "$tmp/bin/pass" "$tmp/bin/git-credential-manager"
+
+old_home=$HOME
+old_path=$PATH
+old_has_tty=$(declare -f has_tty)
+has_tty() { return 0; }
+export PATH="$tmp/bin:$PATH" SHIM_LOG="$shim_log" STORE_FPR="$store_fpr"
+
+# 8a. Secret key present, no pass store: keygen skipped, store created, then probed.
+: >"$shim_log"
+HOME="$tmp/home-a" configure_gpg_credential_store </dev/null >"$tmp/a.out" 2>&1
+check "existing key skips keygen" "! grep -q 'quick-generate-key' '$shim_log'"
+check "missing store gets pass init" "grep -q 'pass init $store_fpr' '$shim_log'"
+check "store gets write-probed" "grep -q 'pass insert' '$shim_log'"
+check "probe entry is removed" "grep -q 'pass rm' '$shim_log'"
+check "diagnose needs an explicit yes" "! grep -q 'diagnose' '$shim_log'"
+
+# 8b. Pass store already initialized: the id is never replaced.
+mkdir -p "$tmp/home-b/.password-store"
+printf '%s\n' "$store_fpr" >"$tmp/home-b/.password-store/.gpg-id"
+: >"$shim_log"
+HOME="$tmp/home-b" configure_gpg_credential_store </dev/null >"$tmp/b.out" 2>&1
+check "existing store is not re-inited" "! grep -q 'pass init' '$shim_log'"
+check "existing store still verified" "grep -q 'pass show' '$shim_log'"
+
+# 8c. --yes: only prints the manual steps.
+ASSUME_YES=1
+: >"$shim_log"
+HOME="$tmp/home-c" configure_gpg_credential_store </dev/null >"$tmp/c.out" 2>&1
+ASSUME_YES=0
+check "--yes prints the manual steps" "grep -q 'pass init <fingerprint>' '$tmp/c.out'"
+check "--yes touches nothing" "[ ! -s '$shim_log' ]"
+
+# 8d. The predicates the guards are built from.
+check "fpr parser takes the first fpr after sec" \
+    "[ \"\$(printf 'sec::\nfpr:::::::::AAAA\nfpr:::::::::BBBB\n' | first_fpr_of_sec)\" = 'AAAA' ]"
+check "valid_gpg_uid accepts name + email" "valid_gpg_uid 'Jane' 'jane@example.com'"
+check "valid_gpg_uid rejects a hostless email" "! valid_gpg_uid 'Jane' 'jane@example'"
+check "valid_gpg_uid rejects an empty name" "! valid_gpg_uid '' 'jane@example.com'"
+
+# Restore what section 8 borrowed.
+HOME=$old_home
+PATH=$old_path
+eval "$old_has_tty"
 
 echo "$((pass + fail)) checks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
