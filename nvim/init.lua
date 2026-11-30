@@ -268,8 +268,43 @@ require("oil").setup()
 
 vim.pack.add { { src = "https://github.com/folke/which-key.nvim" } }
 require("which-key").setup({
-    preset = "helix"
+  preset = "helix",
+  win = {
+    border = "rounded",
+    wo = {
+      winblend = 50,
+    },
+  },
+  spec = {
+    mode = { "n" },
+    { "<leader>a", group = "+[a]i" },
+    { "<leader>b", group = "+[b]uffer" },
+    { "<leader>d", group = "[d]iagnostics" },
+    { "<leader>dg", group = "[d]ia[g]nostics" },
+    { "<leader>f", group = "+[f]ind" },
+    { "<leader>g", group = "+[g]it/mini.ali[g]n" },
+    { "<leader>gh", group = "+[g]it [h]unk" },
+    { "<leader>m", group = "+for[m]at" },
+    { "<leader><leader>", group = "+flash" },
+  },
 })
+
+-- which-key popups: buffer-local keymaps and hydra-style loops
+vim.keymap.set("n", "<leader>?", function()
+  require("which-key").show({ global = false })
+end, { desc = "Buffer Local Keymaps (which-key)" })
+vim.keymap.set("n", "<C-w>.", function()
+  require("which-key").show({ keys = "<C-w>", loop = true })
+end, { desc = "Enable hydra mode" })
+vim.keymap.set("n", "<leader>dg.", function()
+  require("which-key").show({ keys = "<leader>dg", loop = true })
+end, { desc = "Enable hydra mode" })
+vim.keymap.set("n", "].", function()
+  require("which-key").show({ keys = "]", loop = true })
+end, { desc = "Enable hydra mode" })
+vim.keymap.set("n", "[.", function()
+  require("which-key").show({ keys = "[", loop = true })
+end, { desc = "Enable hydra mode" })
 
 vim.pack.add { { src = "https://github.com/catppuccin/nvim", name = "catppuccin" } }
 vim.cmd.colorscheme( "catppuccin" )
