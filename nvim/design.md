@@ -26,18 +26,28 @@ nvim/
   topics: `ui.lua`, `code.lua`, `completion.lua`, `lsp.lua`. Topics are
   loaded in dependency order (UI first, completion before LSP attach).
 
-All Lua files are intentionally empty for now — the config is built up
-section by section as this document evolves.
+The Lua files are built up section by section as this document evolves:
+each decision below lands in the file it belongs to.
 
 ## Options
 
 - <Leader> is " "
+- use smartindent
 - use space instead of tab
 - use system clipboard
 - default 4 space per tab
+- enable mouse
+- enable line number and relative line number
+- vertical and horizontal scrolloff =  8
+- default cursor uses block and blink wvery 250ms,
+  - visual don't blink
+  - insert uses line
 
 ## Keymaps
 
 - set "jk" to exit from insert and command mode
+- set "<Leader>rc" to reload the config: clears the Lua module cache for the
+  `config.*` / `plugins.*` modules, then re-sources init.lua. (`:restart`
+  is still the safer choice after plugin changes.)
 
 
