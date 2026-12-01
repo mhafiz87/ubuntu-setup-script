@@ -28,3 +28,16 @@ nvim/
 
 All Lua files are intentionally empty for now — the config is built up
 section by section as this document evolves.
+
+## Options
+
+- <Leader> is " "
+- use space instead of tab
+- use system clipboard
+- default 4 space per tab
+
+## Keymaps
+
+- set "jk" to exit from insert and command mode
+
+
