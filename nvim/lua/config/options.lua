@@ -46,3 +46,32 @@ vim.opt.guicursor = "n-c-sm:block-blinkwait0-blinkon250-blinkoff250,"
   .. "v:block-blinkwait0-blinkon0-blinkoff0,"
   .. "i-ci:ver25-blinkwait0-blinkon250-blinkoff250,"
   .. "r-cr:hor20"
+
+-------------------------------------------------------------------------------
+-- windows / splits
+-------------------------------------------------------------------------------
+-- new splits open to the right of / below the current window
+vim.opt.splitright = true
+vim.opt.splitbelow = true
+
+-------------------------------------------------------------------------------
+-- undo
+-------------------------------------------------------------------------------
+-- persist undo history per working directory, in .cache/nvim/undo under the
+-- directory nvim was launched in (created on demand)
+local undodir = vim.fn.getcwd() .. "/.cache/nvim/undo"
+vim.fn.mkdir(undodir, "p")
+vim.opt.undofile = true
+vim.opt.undodir = { undodir }
+
+-------------------------------------------------------------------------------
+-- display / words
+-------------------------------------------------------------------------------
+-- don't wrap long lines
+vim.opt.wrap = false
+
+-- highlight the line the cursor is on
+vim.opt.cursorline = true
+
+-- treat hyphenated words as single words, so w/b/e jump over foo-bar
+vim.opt.iskeyword:append("-")
