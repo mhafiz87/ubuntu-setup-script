@@ -9,7 +9,9 @@ nvim/
 │   ├── config/
 │   │   ├── options.lua   -- vim.opt / vim.g settings
 │   │   └── keymaps.lua   -- plain (non-plugin) keymaps
-│   └── plugins/          -- one file per topic, loaded in order
+│   ├── plugins/          -- one file per topic, loaded in order
+│   └── utility/
+│       └── helper.lua
 └── design.md
 ```
 
@@ -32,6 +34,7 @@ each decision below lands in the file it belongs to.
 ## Options
 
 - <Leader> is " "
+- enable `vim.loader` for faster startup
 - use smartindent
 - use space instead of tab
 - use system clipboard
@@ -42,6 +45,11 @@ each decision below lands in the file it belongs to.
 - default cursor uses block and blink wvery 250ms,
   - visual don't blink
   - insert uses line
+- split right, and below
+- persist undo; save undo file in `<working-directory>/.cache/nvim/undo`
+- disable wrap
+- treat word with "-" as a single word
+- enable cursorline only on the active buffer
 
 ## Keymaps
 
@@ -50,4 +58,9 @@ each decision below lands in the file it belongs to.
   `config.*` / `plugins.*` modules, then re-sources init.lua. (`:restart`
   is still the safer choice after plugin changes.)
 
+## Utility
+
+### helper
+
+- function to check current operating system, return "windows", "linux", "mac"
 
