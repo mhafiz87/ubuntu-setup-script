@@ -9,3 +9,4 @@ vim.loader.enable()
 -- defined before any mappings), then plugin modules. See design.md.
 require("config.options")
 require("config.keymaps")
+require("config.autocmds")

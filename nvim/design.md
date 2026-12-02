@@ -9,7 +9,7 @@ nvim/
 │   ├── config/
 │   │   ├── options.lua   -- vim.opt / vim.g settings
 │   │   ├── keymaps.lua   -- plain (non-plugin) keymaps
-│   │   └── autocmds.lua  -- automcmds functions
+│   │   └── autocmds.lua  -- autocmd definitions
 │   ├── plugins/          -- one file per topic, loaded in order
 │   └── utility/
 │       └── helper.lua
@@ -20,11 +20,12 @@ nvim/
 
 - **Package manager:** native `vim.pack` (Neovim 0.12+), no lazy.nvim.
 - **`init.lua` stays a thin entrypoint:** it only requires `config.options`,
-  `config.keymaps`, then the plugin modules, in that order. No settings
-  inline.
+  `config.keymaps`, `config.autocmds`, then the plugin modules, in that
+  order. No settings inline.
 - **`lua/config/`** holds all non-plugin settings:
   - `options.lua` — `vim.g.mapleader`, `vim.opt.*`
   - `keymaps.lua` — plain keymaps that don't belong to a plugin
+  - `autocmds.lua` — all autocmd definitions, in one `UserConfig` group
 - **`lua/plugins/`** is topic-based (not one-file-per-plugin). Planned
   topics: `ui.lua`, `code.lua`, `completion.lua`, `lsp.lua`. Topics are
   loaded in dependency order (UI first, completion before LSP attach).
@@ -64,6 +65,7 @@ each decision below lands in the file it belongs to.
 
 - enable cursorline only on the active buffer
 - don't autocomment next line
+- autohighlight yank text for 250ms
 
 ## Keymaps
 
