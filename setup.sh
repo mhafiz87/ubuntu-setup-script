@@ -497,6 +497,7 @@ install_lsp() {
     install_uv_lsp ruff
     install_npm_lsp yaml-language-server
     install_npm_lsp bash-language-server
+    install_npm_lsp @github/copilot-language-server copilot-language-server
 }
 
 install_shfmt() {
@@ -598,15 +599,17 @@ install_marksman() {
 }
 
 # npm-hosted language servers (official channel for these; upstream ships no release archives).
+# Optional second arg: CLI command name, when it differs from the package name
+# (e.g. scoped packages like @github/copilot-language-server).
 install_npm_lsp() {
-    local pkg=$1 latest installed
+    local pkg=$1 bin=${2:-$1} latest installed
     msg "$pkg"
     if ! command -v npm >/dev/null; then
         echo "$pkg: npm not found (nvm/NodeJS install failed?), aborting." >&2
         return 1
     fi
     latest=$(npm view "$pkg" version 2>/dev/null) || latest=""
-    installed=$("$pkg" --version 2>/dev/null | awk '{print $NF}')
+    installed=$("$bin" --version 2>/dev/null | awk '{print $NF}')
     if [ -z "$latest" ]; then
         echo "$pkg: could not determine latest version (network or npm registry issue)" >&2
         return 1
