@@ -43,6 +43,17 @@ vim.opt.rnu = true
 vim.opt.scrolloff = 8
 vim.opt.sidescrolloff = 8
 
+-- don't copy comment leaders onto new lines (o/O or <CR> inside a comment):
+-- drop the formatoptions flags that filetypes set for auto-commenting
+vim.api.nvim_create_autocmd("FileType", {
+  desc = "Disable auto-commenting of new lines",
+  group = config_group,
+  pattern = "*",
+  callback = function()
+    vim.opt_local.formatoptions:remove({ "c", "r", "o" })
+  end,
+})
+
 -------------------------------------------------------------------------------
 -- cursor
 -------------------------------------------------------------------------------
@@ -107,3 +118,33 @@ vim.opt.smartcase = true
 
 -- highlight all matches of the last used search pattern
 vim.opt.hlsearch = true
+
+-------------------------------------------------------------------------------
+-- command-line completion
+-------------------------------------------------------------------------------
+-- visual Tab completion on the cmdline (:e, :w, :b, ...)
+vim.opt.wildmenu = true
+-- first <Tab>: complete the longest common prefix; further <Tab>s: cycle
+vim.opt.wildmode = "longest:full,full"
+-- fuzzy matching, drawn as a popup menu instead of the old statusline row
+vim.opt.wildoptions = { "fuzzy", "pum", "tagfile" }
+-- filename completion ignores case (searching itself stays on smartcase)
+vim.opt.wildignorecase = true
+-- never suggest build output, dependencies or VCS junk
+vim.opt.wildignore = {
+  "**/*.o", "**/*.obj", "**/*.so", "**/*.dll", "**/*.exe",
+  "**/*.class", "**/*.py[co]",
+  "**/node_modules/**", "**/target/**", "**/dist/**", "**/build/**",
+  "**/__pycache__/**", ".git/**",
+  "**/*.log", "*.lock",
+}
+
+-------------------------------------------------------------------------------
+-- folding
+-------------------------------------------------------------------------------
+-- treesitter-driven folds via the fold expression built into Neovim 0.12+
+-- (no nvim-treesitter dependency yet; per-language parsers come with
+-- plugins/code.lua later). foldlevel 99 keeps everything open on load.
+vim.opt.foldmethod = "expr"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+vim.opt.foldlevel = 99

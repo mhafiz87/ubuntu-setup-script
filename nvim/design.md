@@ -8,7 +8,8 @@ nvim/
 ├── lua/
 │   ├── config/
 │   │   ├── options.lua   -- vim.opt / vim.g settings
-│   │   └── keymaps.lua   -- plain (non-plugin) keymaps
+│   │   ├── keymaps.lua   -- plain (non-plugin) keymaps
+│   │   └── autocmds.lua  -- automcmds functions
 │   ├── plugins/          -- one file per topic, loaded in order
 │   └── utility/
 │       └── helper.lua
@@ -49,7 +50,20 @@ each decision below lands in the file it belongs to.
 - persist undo; save undo file in `<working-directory>/.cache/nvim/undo`
 - disable wrap
 - treat word with "-" as a single word
+- when search, ignore case, case sensitive when uppercase in search
+- enable termguicolors
+- highlight matches search
+- command-line completion: use wildmenu with fuzzy matching in a popup menu
+- wildmode "longest:full,full" — first Tab completes longest prefix,
+  further Tabs cycle through matches
+- ignore case when completing file names
+- wildignore build artifacts and dependency dirs
+- folding use treesitter and set foldlevel to 99
+
+## AutoCMD
+
 - enable cursorline only on the active buffer
+- don't autocomment next line
 
 ## Keymaps
 
@@ -57,6 +71,7 @@ each decision below lands in the file it belongs to.
 - set "<Leader>rc" to reload the config: clears the Lua module cache for the
   `config.*` / `plugins.*` modules, then re-sources init.lua. (`:restart`
   is still the safer choice after plugin changes.)
+- set 
 
 ## Utility
 
