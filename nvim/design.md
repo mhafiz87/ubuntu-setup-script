@@ -99,3 +99,9 @@ each decision below lands in the file it belongs to.
 - use romus204/tree-sitter-manager.nvim
 - ensure these are installed:
   - c, cpp, diff, gitignore, html, http, java, javascript, jsdoc, json, lua, luadoc, luap, markdown, markdown_inline, printf, python, query, regex, rust, sql, toml, typescript, vim, vimdoc, xml, yaml
+
+
+### mason (`lsp.lua`)
+
+- purpose so user can find available LSP, DAP, Linter, Formatter
+
