@@ -59,13 +59,17 @@ each decision below lands in the file it belongs to.
   further Tabs cycle through matches
 - ignore case when completing file names
 - wildignore build artifacts and dependency dirs
-- folding use treesitter and set foldlevel to 99
+- folding use (treesitter) and set foldlevel to 99
+- show matching brackets for 500 milliseconds
+- set updatetime to 300 for faster completion
+- set timeoutlen to 500
+- set ttimeoutlen to 0
 
 ## AutoCMD
 
 - enable cursorline only on the active buffer
 - don't autocomment next line
-- autohighlight yank text for 250ms
+- autohighlight yank text for 500ms
 
 ## Keymaps
 
@@ -83,3 +87,15 @@ each decision below lands in the file it belongs to.
 
 - function to check current operating system, return "windows", "linux", "mac"
 
+## Plugins
+
+### which key (`ui.lua`)
+
+- use helix presets
+- show at bottom right
+
+### treesitter (`code.lua`)
+
+- use romus204/tree-sitter-manager.nvim
+- ensure these are installed:
+  - c, cpp, diff, gitignore, html, http, java, javascript, jsdoc, json, lua, luadoc, luap, markdown, markdown_inline, printf, python, query, regex, rust, sql, toml, typescript, vim, vimdoc, xml, yaml

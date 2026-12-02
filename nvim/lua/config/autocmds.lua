@@ -20,13 +20,13 @@ vim.api.nvim_create_autocmd({ "WinEnter", "BufWinEnter", "VimEnter" }, {
   end,
 })
 
--- Autohighlight yank text: flash the yanked region for 250ms. TextYankPost
+-- Autohighlight yank text: flash the yanked region for 500ms. TextYankPost
 -- fires for yanks and for deletes/changes that move text into a register.
 vim.api.nvim_create_autocmd("TextYankPost", {
-  desc = "Highlight yanked text for 250ms",
+  desc = "Highlight yanked text for 500ms",
   group = config_group,
   callback = function()
-    vim.hl.on_yank({ timeout = 250 })
+    vim.hl.on_yank({ timeout = 500 })
   end,
 })
 

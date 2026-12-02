@@ -70,6 +70,10 @@ vim.opt.undodir = { undodir }
 -- don't wrap long lines
 vim.opt.wrap = false
 
+-- flash the matching bracket for 500ms when typing or landing on one
+vim.opt.showmatch = true
+vim.opt.matchtime = 5 -- in tenths of a second
+
 -- treat hyphenated words as single words, so w/b/e jump over foo-bar
 vim.opt.iskeyword:append("-")
 
@@ -105,6 +109,17 @@ vim.opt.wildignore = {
   "**/__pycache__/**", ".git/**",
   "**/*.log", "*.lock",
 }
+
+-------------------------------------------------------------------------------
+-- timing
+-------------------------------------------------------------------------------
+-- idle time before CursorHold; completion and other plugin triggers react
+-- as soon as typing pauses
+vim.opt.updatetime = 300
+-- time between keystrokes of a mapped sequence (which-key popups, jk)
+vim.opt.timeoutlen = 500
+-- time to wait for a terminal key code after Esc; 0 = act on Esc instantly
+vim.opt.ttimeoutlen = 0
 
 -------------------------------------------------------------------------------
 -- folding
