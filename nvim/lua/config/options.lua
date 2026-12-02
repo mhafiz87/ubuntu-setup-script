@@ -94,3 +94,16 @@ vim.api.nvim_create_autocmd({ "WinEnter", "BufWinEnter", "VimEnter" }, {
 
 -- treat hyphenated words as single words, so w/b/e jump over foo-bar
 vim.opt.iskeyword:append("-")
+
+-- 24-bit RGB colors (requires a truecolor-capable terminal)
+vim.opt.termguicolors = true
+
+-------------------------------------------------------------------------------
+-- search
+-------------------------------------------------------------------------------
+-- ignore case, but honor case when the pattern contains uppercase letters
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
+
+-- highlight all matches of the last used search pattern
+vim.opt.hlsearch = true
