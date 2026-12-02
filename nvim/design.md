@@ -73,7 +73,9 @@ each decision below lands in the file it belongs to.
 - set "<Leader>rc" to reload the config: clears the Lua module cache for the
   `config.*` / `plugins.*` modules, then re-sources init.lua. (`:restart`
   is still the safer choice after plugin changes.)
-- set 
+- set default yank and paste to always yank to clipboard — covered by
+  `clipboard = "unnamedplus"` in Options (y/p already read/write the system
+  clipboard; no keymaps needed)
 
 ## Utility
 

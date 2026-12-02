@@ -20,6 +20,16 @@ vim.api.nvim_create_autocmd({ "WinEnter", "BufWinEnter", "VimEnter" }, {
   end,
 })
 
+-- Autohighlight yank text: flash the yanked region for 250ms. TextYankPost
+-- fires for yanks and for deletes/changes that move text into a register.
+vim.api.nvim_create_autocmd("TextYankPost", {
+  desc = "Highlight yanked text for 250ms",
+  group = config_group,
+  callback = function()
+    vim.hl.on_yank({ timeout = 250 })
+  end,
+})
+
 -- Don't autocomment next line: drop the formatoptions flags that filetypes
 -- set for auto-commenting (o/O or <CR> inside a comment).
 vim.api.nvim_create_autocmd("FileType", {
