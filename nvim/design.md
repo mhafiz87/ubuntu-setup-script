@@ -60,7 +60,7 @@ each decision below lands in the file it belongs to.
 - ignore case when completing file names
 - wildignore build artifacts and dependency dirs
 - folding use (treesitter) and set foldlevel to 99
-- show matching brackets for 500 milliseconds
+- show matching brackets for 250 milliseconds
 - set updatetime to 300 for faster completion
 - set timeoutlen to 500
 - set ttimeoutlen to 0
@@ -104,4 +104,38 @@ each decision below lands in the file it belongs to.
 ### mason (`lsp.lua`)
 
 - purpose so user can find available LSP, DAP, Linter, Formatter
+
+### Autocomplete (`completion.lua`)
+
+- uses [blink.cmp](https://github.com/saghen/blink.cmp) version 1
+- uses `default` preset
+- merge LSP capabilites as shown [here](https://cmp.saghen.dev/installation.html#merging-lsp-capabilities)
+- completion
+  - range: full
+  - auto-brackets: false
+  - don't select by default, auto insert on selection
+- menu
+  - auto-show: true
+  - nvim-cmp style menu
+- enable ghost-text
+- source: [lsp, path, snippets, buffer]
+
+### LSP (`lsp.lua`)
+
+- LSPs path:
+  - $HOME/.local/bin
+  - ~/.nvm/versions/node/v24.22.3/bin
+- enable all LSPs found in both path, leave copilot to blink
+- notes:
+
+| Binary on PATH | Name to use in lspconfig | path |
+| --- | --- | --- |
+| lua-language-sever | lua_ls | $HOME/.local/bin |
+| basedpyright-langserver | basedpyright |  $HOME/.local/bin |
+| ruff | ruff |  $HOME/.local/bin |
+| marksman | marksman |  $HOME/.local/bin |
+| taplo | taplo |  $HOME/.local/bin |
+| yaml-language-server | yamlls | $HOME/.nvm/versions/node/v24.22.3/bin |
+| bash-language-server | bashls |  $HOME/.nvm/versions/node/v24.22.3/bin |
+| copilot-language-server | copilot |  $HOME/.nvm/versions/node/v24.22.3/bin |
 

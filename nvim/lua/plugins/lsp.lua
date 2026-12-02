@@ -14,3 +14,24 @@ vim.pack.add({
 })
 
 require("mason").setup()
+
+-------------------------------------------------------------------------------
+-- nvim-lspconfig: server definitions, enabled via native vim.lsp.enable()
+-------------------------------------------------------------------------------
+-- Servers are installed outside nvim by setup.sh's lsp step; the binaries
+-- live on PATH in ~/.local/bin and in the active nvm bin dir.
+vim.pack.add({
+  { src = "https://github.com/neovim/nvim-lspconfig" },
+})
+
+-- Every server from design.md's LSP table except copilot, which is left to
+-- blink.cmp.
+vim.lsp.enable({
+  "lua_ls",        -- lua-language-server
+  "basedpyright",  -- basedpyright-langserver (Python)
+  "ruff",          -- ruff server (Python lint/format)
+  "marksman",      -- Markdown
+  "taplo",         -- TOML
+  "yamlls",        -- yaml-language-server
+  "bashls",        -- bash-language-server
+})
