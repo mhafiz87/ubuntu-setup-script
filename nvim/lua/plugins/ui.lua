@@ -1,6 +1,19 @@
 -------------------------------------------------------------------------------
 -- ui
 -------------------------------------------------------------------------------
+
+-------------------------------------------------------------------------------
+-- themes: tokyonight (Storm palette)
+-------------------------------------------------------------------------------
+-- tokyonight.nvim ships one colorscheme per style; "tokyonight-storm" is
+-- the Storm palette. setup() is intentionally skipped — defaults + the
+-- direct colorscheme call keep ui.lua declarative. Applied first so
+-- every plugin below derives its highlights from this palette.
+vim.pack.add({
+  { src = "https://github.com/folke/tokyonight.nvim" },
+})
+
+vim.cmd.colorscheme("tokyonight-storm")
 -- First UI plugin topic. Plugins are declared with native vim.pack
 -- (https://neovim.io/doc/user/packages.html); the lockfile
 -- nvim-pack-lock.json stays out of git.

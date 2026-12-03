@@ -68,6 +68,7 @@ each decision below lands in the file it belongs to.
 ## AutoCMD
 
 - enable cursorline only on the active buffer
+- show tabline only when 2 or more buffers open
 - don't autocomment next line
 - autohighlight yank text for 500ms
 
@@ -88,6 +89,10 @@ each decision below lands in the file it belongs to.
 - function to check current operating system, return "windows", "linux", "mac"
 
 ## Plugins
+
+### Themes (`ui.lua`)
+
+- use Tokyonight - Storm
 
 ### which key (`ui.lua`)
 

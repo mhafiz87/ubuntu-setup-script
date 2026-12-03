@@ -30,6 +30,30 @@ vim.api.nvim_create_autocmd("TextYankPost", {
   end,
 })
 
+-- Show the tabline only when 2 or more listed buffers are open: the stock
+-- 'showtabline=1' reacts to TABS, not buffers, so recompute it on buffer
+-- changes. Falls back to 1 (still hidden unless multiple tabs exist).
+local function update_showtabline()
+  local n = 0
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buflisted then
+      n = n + 1
+    end
+  end
+  vim.go.showtabline = n >= 2 and 2 or 1
+end
+
+vim.api.nvim_create_autocmd({ "BufAdd", "BufDelete", "BufWipeout" }, {
+  desc = "Show tabline only with 2+ listed buffers",
+  group = config_group,
+  -- deferred: at BufDelete time buflisted can still be true for the dying
+  -- buffer, so recount after the operation finished
+  callback = function() vim.schedule(update_showtabline) end,
+})
+
+-- run once now: startup buffers may have fired BufAdd before this file loaded
+update_showtabline()
+
 -- Don't autocomment next line: drop the formatoptions flags that filetypes
 -- set for auto-commenting (o/O or <CR> inside a comment).
 vim.api.nvim_create_autocmd("FileType", {
