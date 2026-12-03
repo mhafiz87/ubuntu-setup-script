@@ -58,6 +58,10 @@ vim.opt.splitbelow = true
 -- set a border explicitly (e.g. blink.cmp) override this individually
 vim.opt.winborder = "rounded"
 
+-- netrw resets its buffers with g:netrw_bufsettings, whose stock value
+-- contains nonu/nornu; same list, numbers on.
+vim.g.netrw_bufsettings = "noma nomod nu nobl nowrap ro rnu"
+
 -------------------------------------------------------------------------------
 -- undo
 -------------------------------------------------------------------------------

@@ -43,6 +43,9 @@ each decision below lands in the file it belongs to.
 - default 4 space per tab
 - enable mouse
 - enable line number and relative line number
+- show line number and relative line number in netrw too — netrw forces
+  `nonu nornu` via its default `g:netrw_bufsettings`, so that variable is
+  overridden with the same list plus `nu rnu`
 - vertical and horizontal scrolloff =  8
 - default cursor uses block and blink wvery 250ms,
   - visual don't blink
