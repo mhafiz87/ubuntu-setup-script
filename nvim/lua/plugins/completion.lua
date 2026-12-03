@@ -12,6 +12,8 @@ vim.pack.add({
   },
   -- snippet library, auto-detected by blink's snippets source
   { src = "https://github.com/rafamadriz/friendly-snippets" },
+  -- renders signatures/types with semantic highlights inside the menu label
+  { src = "https://github.com/xzbdmw/colorful-menu.nvim" },
 })
 
 require("blink.cmp").setup({
@@ -20,7 +22,25 @@ require("blink.cmp").setup({
   completion = {
     -- fuzzy-match on the text before AND after the cursor
     range = "full",
-    menu = { auto_show = true },
+    menu = {
+      auto_show = true,
+      -- colorful-menu.nvim, per its official blink.cmp recipe: it folds
+      -- label_description into label and colorizes the markup, so the menu
+      -- draws kind icon + one rich label column.
+      draw = {
+        columns = { { "kind_icon" }, { "label", gap = 1 } },
+        components = {
+          label = {
+            text = function(ctx)
+              return require("colorful-menu").blink_components_text(ctx)
+            end,
+            highlight = function(ctx)
+              return require("colorful-menu").blink_components_highlight(ctx)
+            end,
+          },
+        },
+      },
+    },
     list = {
       selection = {
         preselect = false,  -- do not pick a candidate automatically

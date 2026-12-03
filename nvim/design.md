@@ -110,6 +110,7 @@ each decision below lands in the file it belongs to.
 - uses [blink.cmp](https://github.com/saghen/blink.cmp) version 1
 - uses `default` preset
 - merge LSP capabilites as shown [here](https://cmp.saghen.dev/installation.html#merging-lsp-capabilities)
+- integrate `xzbdmw/colorful-menu.nvim`
 - completion
   - range: full
   - auto-brackets: false
