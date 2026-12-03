@@ -23,16 +23,23 @@ require("gitsigns").setup({
       vim.keymap.set(mode, lhs, rhs, opts)
     end
 
-    -- navigation (skip when inside a real diff window, where ]c/[c are built-in)
+    -- navigation (skip when inside a real diff window, where ]c/[c are
+    -- built-in); zz so the hunk lands centered, like the other [ ] jumps
     map("n", "]c", function()
       if vim.wo.diff then return "]c" end
-      vim.schedule(function() gs.nav_hunk("next") end)
+      vim.schedule(function()
+        gs.nav_hunk("next")
+        vim.cmd("normal! zz")
+      end)
       return "<Ignore>"
     end, { desc = "Next git hunk" })
 
     map("n", "[c", function()
       if vim.wo.diff then return "[c" end
-      vim.schedule(function() gs.nav_hunk("prev") end)
+      vim.schedule(function()
+        gs.nav_hunk("prev")
+        vim.cmd("normal! zz")
+      end)
       return "<Ignore>"
     end, { desc = "Prev git hunk" })
 

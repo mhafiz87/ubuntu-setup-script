@@ -25,7 +25,15 @@ end, { desc = "Reload config" })
 -- Show the diagnostic in a float after every jump. All four built-in
 -- [d/]d [D/]D mappings just call vim.diagnostic.jump({ count = ... }), so
 -- this config applies to them as well as the severity jumps below.
-vim.diagnostic.config({ jump = { float = true } })
+-- on_jump recentres the view for the same set of jumps.
+vim.diagnostic.config({
+  jump = {
+    float = true,
+    on_jump = function()
+      vim.cmd("normal! zz")
+    end,
+  },
+})
 
 -- Current line's diagnostics in a float (community-standard binding)
 vim.keymap.set("n", "gl", function()

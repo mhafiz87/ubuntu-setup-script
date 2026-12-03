@@ -113,6 +113,10 @@ each decision below lands in the file it belongs to.
   verified live, like Ctrl+Space was)
 - set "<Leader>cd" to change the working directory to the current file's
   directory (`:cd %:p:h`)
+- every [ / ] navigation jump lands centered (zz), except buffer switching:
+  diagnostics via `vim.diagnostic.config` jump.on_jump (covers built-in
+  [d/]d [D/]D and [e/]e [w/]w), quickfix via zz after cprevious/cnext,
+  gitsigns hunks via zz after nav_hunk
 
 ## Utility
 
