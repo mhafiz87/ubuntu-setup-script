@@ -64,6 +64,7 @@ each decision below lands in the file it belongs to.
 - set updatetime to 300 for faster completion
 - set timeoutlen to 500
 - set ttimeoutlen to 0
+- floating window border: rounded
 
 ## AutoCMD
 

@@ -54,6 +54,10 @@ vim.opt.guicursor = "n-c-sm:block-blinkwait0-blinkon250-blinkoff250,"
 vim.opt.splitright = true
 vim.opt.splitbelow = true
 
+-- default border for floating windows (:help 'winborder'); plugins that
+-- set a border explicitly (e.g. blink.cmp) override this individually
+vim.opt.winborder = "rounded"
+
 -------------------------------------------------------------------------------
 -- undo
 -------------------------------------------------------------------------------

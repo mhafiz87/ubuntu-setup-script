@@ -55,6 +55,7 @@ require("blink.cmp").setup({
   },
 
   -- fall back to nvim-cmp's highlight groups: cmp-style menu look
+  -- (no border config needed: blink's windows default to vim.o.winborder)
   appearance = { use_nvim_cmp_as_default = true },
 
   snippets = { preset = "default" },
