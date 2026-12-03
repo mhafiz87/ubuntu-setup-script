@@ -17,15 +17,18 @@ vim.pack.add({
 })
 
 require("blink.cmp").setup({
-  -- Ctrl+Space manually shows the menu. Most terminals cannot send a real
-  -- <C-Space> and report NUL (<C-@>) instead, so both are bound; <C-@>'s
-  -- built-in meaning (re-insert last inserted text) is the price.
+  -- Ctrl+Space manually shows the menu. Terminals encode it differently:
+  -- kitty-protocol ones send <C-space>, classic ones send NUL (<C-@>), and
+  -- our chain (herdr -> ssh -> WSL) sends key 2 with Ctrl+Shift (<C-S-2>),
+  -- which otherwise falls back to typing a literal "2". All three spellings
+  -- are bound.
   -- blink v1 keymap schema is [keys] = { commands }: the key on the left,
   -- the commands to run on the right.
   keymap = {
     preset = "default",
     ["<C-space>"] = { "show", "fallback" },
     ["<C-@>"] = { "show", "fallback" },
+    ["<C-S-2>"] = { "show", "fallback" },
   },
 
   completion = {
