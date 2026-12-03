@@ -19,3 +19,27 @@ require("which-key").setup({
     col = math.huge,
   },
 })
+
+-------------------------------------------------------------------------------
+-- hydra mode: [. and ]. open a repeatable navigation popup
+-------------------------------------------------------------------------------
+-- show({ loop = true }) keeps the popup open after each action until <Esc>.
+-- Family: [b/]b buffers, [c/]c git hunks (gitsigns, git buffers only),
+-- [d/]d diagnostics and [q/]q quickfix.
+-- [d/]d already exist as built-in Neovim diagnostic maps with descriptions,
+-- so which-key lists them automatically; only buffers and quickfix are new.
+vim.keymap.set("n", "[b", "<cmd>bprevious<cr>", { desc = "Previous buffer" })
+vim.keymap.set("n", "]b", "<cmd>bnext<cr>", { desc = "Next buffer" })
+vim.keymap.set("n", "[q", function()
+  vim.cmd("silent! cprevious")
+end, { desc = "Previous quickfix entry" })
+vim.keymap.set("n", "]q", function()
+  vim.cmd("silent! cnext")
+end, { desc = "Next quickfix entry" })
+
+vim.keymap.set("n", "[.", function()
+  require("which-key").show({ keys = "[", loop = true })
+end, { desc = "Hydra: backward navigation" })
+vim.keymap.set("n", "].", function()
+  require("which-key").show({ keys = "]", loop = true })
+end, { desc = "Hydra: forward navigation" })

@@ -93,6 +93,9 @@ each decision below lands in the file it belongs to.
 
 - use helix presets
 - show at bottom right
+- allow hydra mode when press '[', ']' — implemented as [. and ]. triggers
+  (show with loop=true): [b/]b buffers, [c/]c git hunks, [d/]d diagnostics,
+  [q/]q quickfix; the popup stays open until Esc
 
 ### treesitter (`code.lua`)
 
