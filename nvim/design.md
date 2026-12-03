@@ -83,6 +83,16 @@ each decision below lands in the file it belongs to.
   `clipboard = "unnamedplus"` in Options (y/p already read/write the system
   clipboard; no keymaps needed)
 
+### Diagnostics (`keymaps.lua`)
+
+- show the diagnostic in a floating window after every jump
+  (`vim.diagnostic.config` jump.float — covers built-in [d/]d [D/]D and
+  the custom severity jumps below)
+- set "gl" to show the current line's diagnostics in a float
+- set "<Leader>q" to push buffer diagnostics to the quickfix list and open it
+- set "[e"/"]e" to jump to prev/next ERROR only, "[w"/"]w" for WARNING only
+  (via vim.diagnostic.jump; goto_prev/goto_next are removed in 0.11+)
+
 ## Utility
 
 ### helper
@@ -123,7 +133,7 @@ each decision below lands in the file it belongs to.
 - completion
   - range: full
   - auto-brackets: false
-  - don't select by default, auto insert on selection
+  - don't select by default, auto insert disabled
 - menu
   - auto-show: true
   - nvim-cmp style menu
