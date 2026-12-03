@@ -26,9 +26,9 @@ require("blink.cmp").setup({
       auto_show = true,
       -- colorful-menu.nvim, per its official blink.cmp recipe: it folds
       -- label_description into label and colorizes the markup, so the menu
-      -- draws kind icon + one rich label column.
+      -- draws kind icon + one rich label column + source name.
       draw = {
-        columns = { { "kind_icon" }, { "label", gap = 1 } },
+        columns = { { "kind_icon" }, { "label", "source_name", gap = 1 } },
         components = {
           label = {
             text = function(ctx)

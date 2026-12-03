@@ -118,6 +118,7 @@ each decision below lands in the file it belongs to.
 - menu
   - auto-show: true
   - nvim-cmp style menu
+  - columns: {{"kind_icon"}, {"label", "source_name", gap = 1}}
 - enable ghost-text
 - source: [lsp, path, snippets, buffer]
 
