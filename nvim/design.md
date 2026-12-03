@@ -96,6 +96,24 @@ each decision below lands in the file it belongs to.
 - set "[e"/"]e" to jump to prev/next ERROR only, "[w"/"]w" for WARNING only
   (via vim.diagnostic.jump; goto_prev/goto_next are removed in 0.11+)
 
+### Quality of life (`keymaps.lua`)
+
+- set "<Esc>" in normal mode to clear the search highlight (`nohlsearch`)
+- search jumps land centered: "n" "N" "*" "#" each followed by "zz"
+- "<" / ">" in visual mode re-indent and stay in visual mode (reselect with
+  gv), so pressing them repeatedly keeps re-applying
+- "p" in visual mode pastes over the selection without the deleted selection
+  overwriting the yank register (`"_dP`)
+- "J" joins lines but keeps the cursor where it was, not at the join point
+- set "U" to redo (single-key; <C-R> keeps working)
+- set "<A-j>" / "<A-k>" to move the current line down/up in normal, insert and
+  visual modes (visual: moves the block and re-indents it)
+- set "<C-CR>" in insert mode to open a new line below without leaving insert,
+  "<C-S-CR>" for above (kitty-protocol keycodes; herdr compatibility to be
+  verified live, like Ctrl+Space was)
+- set "<Leader>cd" to change the working directory to the current file's
+  directory (`:cd %:p:h`)
+
 ## Utility
 
 ### helper
