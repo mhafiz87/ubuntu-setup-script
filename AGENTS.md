@@ -11,6 +11,10 @@
 - **Always ask for approval before committing.** Never run `git commit` (including
   `--amend` and any command that creates or rewrites a commit) without an explicit yes
   in this conversation. Same for `git push`, tags, and PRs.
+  - The approval must be a **separate user message that arrives after** the commit
+    suggestion: end the turn with the question and do nothing else. Never propose a
+    message and commit in the same turn — a question is not an approval, and neither
+    is silence. If the user's last message was an instruction, not a yes, ask again.
 - Staging files with `git add` is allowed as preparation, but the commit itself requires approval.
 
 ## Secrets
