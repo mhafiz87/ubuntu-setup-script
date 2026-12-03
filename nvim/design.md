@@ -172,3 +172,28 @@ each decision below lands in the file it belongs to.
 - integrate `gitsigns`
 - default setup with the recommended hunk keymaps: ]c/[c navigation,
   <Leader>h{s,S,u,R,p,b} and <Leader>td, `ih` hunk text object
+
+### Fuzzy finder (`finder.lua`)
+
+- integrate [dmtrKovalenko/fff](https://github.com/dmtrKovalenko/fff) (fff) —
+  Rust-backed file finder: fuzzy find_files, live grep (plain/regex/fuzzy/
+  definition-only), frecency ranking, git status, preview window
+- install via the official vim.pack recipe: PackChanged autocmd runs
+  `require("fff.download").download_or_build_binary()` on install/update to
+  fetch the prebuilt Rust binary (cargo fallback); `:FFFHealth` to verify
+- `vim.g.fff = { lazy_sync = true }`; leave layout defaults — border follows
+  the global `winborder` (rounded)
+- keymaps (leader-based, "find" group in which-key):
+  - `<Leader>ff` find files
+  - `<Leader>fg` live grep
+  - `<Leader>fw` grep word under cursor / visual selection
+- picker navigation reference (fff built-ins, no config needed):
+  - `<C-u>` / `<C-d>` — scroll the preview up/down while staying in the prompt
+  - `<Leader>p` — focus the preview window (then native `zh`/`zl` scroll
+    left/right, `<C-u>`/`<C-d>`, `gg`/`G` work); `<Leader>l` back to the list
+  - `<C-s>` / `<C-v>` / `<C-t>` — open selection in split / vsplit / tab
+  - `<Tab>` toggle multi-select; `<C-q>` send selected to quickfix
+  - `<S-Tab>` cycle grep modes (plain/regex/fuzzy/definition-only)
+  - `<C-A-n>`/`<A-Down>` and `<C-A-p>`/`<A-Up>` — next/prev file group (grep)
+- AutoCMD: hide the tabline while the picker is open (`FFFOpen`/`FFFClose`
+  User events) so it doesn't flicker with the 2+-buffers rule
