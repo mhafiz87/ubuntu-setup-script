@@ -141,3 +141,8 @@ each decision below lands in the file it belongs to.
 | bash-language-server | bashls |  $HOME/.nvm/versions/node/v24.22.3/bin |
 | copilot-language-server | copilot |  $HOME/.nvm/versions/node/v24.22.3/bin |
 
+### Git (`git.lua`)
+
+- integrate `gitsigns`
+- default setup with the recommended hunk keymaps: ]c/[c navigation,
+  <Leader>h{s,S,u,R,p,b} and <Leader>td, `ih` hunk text object
