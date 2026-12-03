@@ -17,7 +17,16 @@ vim.pack.add({
 })
 
 require("blink.cmp").setup({
-  keymap = { preset = "default" },
+  -- Ctrl+Space manually shows the menu. Most terminals cannot send a real
+  -- <C-Space> and report NUL (<C-@>) instead, so both are bound; <C-@>'s
+  -- built-in meaning (re-insert last inserted text) is the price.
+  -- blink v1 keymap schema is [keys] = { commands }: the key on the left,
+  -- the commands to run on the right.
+  keymap = {
+    preset = "default",
+    ["<C-space>"] = { "show", "fallback" },
+    ["<C-@>"] = { "show", "fallback" },
+  },
 
   completion = {
     -- fuzzy-match on the text before AND after the cursor

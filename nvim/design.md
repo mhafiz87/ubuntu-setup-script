@@ -140,6 +140,8 @@ each decision below lands in the file it belongs to.
   - columns: {{"kind_icon"}, {"label", "source_name", gap = 1}}
 - enable ghost-text
 - source: [lsp, path, snippets, buffer]
+- Ctrl+Space manually shows the completion menu (blink keymap `show`);
+  `<C-@>` is bound too because plain terminals report Ctrl+Space as NUL
 
 ### LSP (`lsp.lua`)
 
