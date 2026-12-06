@@ -44,6 +44,8 @@ With no flag you are prompted, and the prompt's default is the auto-detected mod
 - **Shell stack**: zsh + autosuggestions/syntax-highlighting/completions/vi-mode/fzf-tab,
   fzf + lincheney TAB completion, git-delta, starship
 - **Runtimes**: uv, nvm + Node 24 (pinned major)
+- **Containers**: Docker Engine from the official apt repo (+ compose and buildx
+  plugins); daemon enabled via systemd; prompts before adding you to the `docker` group
 - **Tools**: herdr, opencode, tree-sitter CLI
 - **Editor**: Neovim (+ this repo's `init.lua`)
 - **LSP servers**: shfmt, lua-language-server, taplo, marksman, basedpyright, ruff,
@@ -75,6 +77,9 @@ Put tokens there; they are untracked and never committed.
 ## Warnings
 
 - `ufw` enable is prompted (SSH is allowed first, so remote sessions survive).
+- The `docker` group is root-equivalent access; it is added only after asking. On WSL
+  without systemd the daemon is not auto-enabled — enable systemd in `/etc/wsl.conf` or
+  start `dockerd` manually.
 - Bash history is deduplicated on every run.
 - Upgrading replaces `/opt/nvim` and any nightly/dev nvim build with latest stable.
 - The credential-store GPG key expires after one year, after which `pass` cannot decrypt
