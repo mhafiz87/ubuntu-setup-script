@@ -15,7 +15,7 @@ ONLY=""
 FAILED=()
 
 # Valid --only tokens (short names of every run_step target).
-VALID_STEPS="essentials zsh delta fzf starship uv herdr opencode tree-sitter node nvim gcm lsp desktop wsl dotfiles"
+VALID_STEPS="essentials zsh delta fzf starship uv herdr opencode tree-sitter node docker nvim gcm lsp desktop wsl dotfiles"
 
 msg() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 
@@ -322,6 +322,61 @@ install_node() {
     else
         echo "node: $node_installed -> $node_latest"
         nvm install "$NODE_MAJOR" && nvm alias default "$NODE_MAJOR"
+    fi
+}
+
+install_docker() {
+    msg "docker"
+    # Docker ships only through its own apt repo, so "latest" is whatever that
+    # repo offers: set the repo up, then compare Installed vs. Candidate instead
+    # of gh_latest (whose tags lag the apt repo).
+    sudo install -m 0755 -d /etc/apt/keyrings
+    curl -fsSL https://download.docker.com/linux/ubuntu/gpg |
+        sudo gpg --yes --dearmor --output /etc/apt/keyrings/docker.gpg
+    sudo chmod a+r /etc/apt/keyrings/docker.gpg
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" |
+        sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
+    sudo apt-get update -q
+    # Distro docker providers conflict with docker-ce (Docker's documented
+    # pre-install list). containerd/runc stay: they are docker-ce's own
+    # dependencies, and removing them would break an existing install.
+    local pkg
+    for pkg in docker.io docker-doc docker-compose docker-compose-v2 podman-docker; do
+        if dpkg -s "$pkg" >/dev/null 2>&1; then
+            sudo apt-get remove -y "$pkg"
+        fi
+    done
+    local policy installed candidate
+    policy=$(apt-cache policy docker-ce 2>/dev/null || true)
+    installed=$(awk '/Installed:/{print $2}' <<<"$policy")
+    candidate=$(awk '/Candidate:/{print $2}' <<<"$policy")
+    if [ "$installed" = "(none)" ]; then
+        installed=""
+    fi
+    if [ -z "$candidate" ] || [ "$candidate" = "(none)" ]; then
+        echo "docker: no docker-ce candidate in apt (repo setup failed?)" >&2
+        return 1
+    elif [ "$installed" = "$candidate" ]; then
+        echo "docker $installed is already installed, skipping."
+    else
+        echo "docker: ${installed:-not installed} -> $candidate"
+        sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+    fi
+    # Enable the daemon at boot when systemd is up; on WSL without systemd just
+    # say so instead of failing the step.
+    if [ -d /run/systemd/system ]; then
+        sudo systemctl enable --now docker
+    else
+        msg "systemd not running; start docker manually or enable systemd on WSL"
+    fi
+    # The docker group is root-equivalent, so it is asked for, like ufw.
+    if ! id -nG "$USER" | grep -qw docker; then
+        if confirm "Add $USER to the docker group (root-equivalent access)?"; then
+            sudo usermod -aG docker "$USER"
+            msg "group takes effect at next login"
+        else
+            msg "docker group left unchanged; use sudo docker for now"
+        fi
     fi
 }
 
@@ -774,6 +829,7 @@ main() {
     run_step install_opencode
     run_step install_tree_sitter
     run_step install_node
+    run_step install_docker
     run_step install_nvim
     run_step install_gcm
     run_step install_lsp
